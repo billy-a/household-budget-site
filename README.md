@@ -3,8 +3,6 @@
 A household budget site that works completely offline in a web browser on desktop and on a phone, from its own files.
 
 Author: Billy (billy-a, also known as Yest)
-Make.fun name: Yest
-Solana wallet (for claiming, if this entry wins): 2HoT8ESupXWZ7puwQpnFuJRAZnYFazE3d4NNWavQGNH9
 
 ## How to open it offline
 
