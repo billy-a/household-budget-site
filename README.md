@@ -1,5 +1,9 @@
 # Yest Budget, household budget tracker
 
+[![make.fun](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/c/best-household-budget-site-20261126-1457)
+[![Rank](https://make.fun/badge/best-household-budget-site-20261126-1457/billy-a/household-budget-site/rank.svg)](https://make.fun/c/best-household-budget-site-20261126-1457)
+[![Reward](https://make.fun/badge/best-household-budget-site-20261126-1457/billy-a/household-budget-site/reward.svg)](https://make.fun/c/best-household-budget-site-20261126-1457)
+
 A household budget site that works completely offline in a web browser on desktop and on a phone, from its own files.
 
 Author: Billy (billy-a, also known as Yest)
@@ -7,10 +11,10 @@ Author: Billy (billy-a, also known as Yest)
 ## How to open it offline
 
 1. Download or copy this folder.
-2. Double-click `index.html`.
+2. Double-click `app/index.html`.
 3. It opens in your browser. No server, no internet, no account, no install needed.
 
-It also works from `file://` on a phone if you copy the file to the phone and open it in a browser.
+It also works from `file://` on a phone if you copy the folder to the phone and open `app/index.html` in a browser.
 
 ## Features
 
@@ -29,8 +33,8 @@ It also works from `file://` on a phone if you copy the file to the phone and op
 
 ## Technical notes
 
-- One single self-contained `index.html` file
-- All CSS and JavaScript are inline
+- Static files under `app/` — `index.html`, `style.css`, `data.js`, `views.js`, and `main.js`
+- All CSS and JavaScript are local files under `app/`
 - No external CDN, fonts, images, scripts, or network requests
 - No tracking, no account, no server
 
