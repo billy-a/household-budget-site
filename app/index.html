@@ -1,23 +1,47 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yest Budget — Household Budget Tracker</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="main.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Yest Budget — an offline-first household budget book for monthly cash flow, zero-based envelopes, recurring bills, and savings goals.">
+  <title>Yest Budget — Household Money Book</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#/">Yest <span>Budget</span></a>
-  <nav>
-    <a href="#/">Dashboard</a>
-    <a href="#/transactions">Transactions</a>
-    <a href="#/budgets">Budgets</a>
-    <a href="#/goals">Savings Goal</a>
-  </nav>
-</header>
-<main id="app"></main>
-<footer>Yest Budget — by Billy (billy-a). Works offline, no account, no tracking. Data stays in your browser.</footer>
+  <a class="skip-link" href="#app">Skip to main content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <span class="brand-text">Yest <em>Budget</em></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#/" data-route="dashboard">Overview</a>
+        <a href="#/transactions" data-route="transactions">Ledger</a>
+        <a href="#/budgets" data-route="budgets">Budgets</a>
+        <a href="#/bills" data-route="bills">Bills</a>
+        <a href="#/goals" data-route="goals">Goals</a>
+      </nav>
+      <div class="topbar-tools">
+        <label class="month-picker" for="global-month">
+          <span class="sr-only">Active month</span>
+          <select id="global-month" aria-label="Select budget month"></select>
+        </label>
+        <a class="btn-quick" href="#/transactions?new=1">+ Record</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1" aria-live="polite"></main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>Yest Budget</strong> — Household Money Book by Billy.</span>
+      <span>100% offline · Saved locally in your browser · Zero network requests.</span>
+    </div>
+  </footer>
 </body>
 </html>

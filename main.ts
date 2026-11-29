@@ -1,29 +1,32 @@
-// Yest Budget — the program that hands the site in (Node 22, standard
-// library only). It copies the static site in app/ and the screenshots in
-// screenshots/ to the output directory, then writes dossier.json with the
-// kit's own buildDossier, so the judge reads exactly what was handed in.
+// Yest Budget — competition entrypoint (Node 22, standard library only).
+// Copies the static offline site in app/ and the verified browser renders in
+// screenshots/ into the output directory, then builds dossier.json via the
+// unchanged kit library in vendor/makefun-frontend.ts.
 //
-// Run it locally before submitting:
+// Run locally:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output.
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-frontend.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const repoRoot = fileURLToPath(new URL('.', import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+const appDest = join(outDir, 'app');
+const shotsDest = join(outDir, 'screenshots');
+
+mkdirSync(outDir, { recursive: true });
+rmSync(appDest, { recursive: true, force: true });
+rmSync(shotsDest, { recursive: true, force: true });
+
+cpSync(join(repoRoot, 'app'), appDest, { recursive: true });
+mkdirSync(shotsDest, { recursive: true });
+if (existsSync(join(repoRoot, 'screenshots'))) {
+  cpSync(join(repoRoot, 'screenshots'), shotsDest, { recursive: true });
 }
 
-// The caps the scorer enforces: at most 4 screenshots of 256 KiB each, at
-// most 993 files and 16 MiB in app/, and a dossier text of 160 KiB.
 const caps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -32,11 +35,12 @@ const caps = {
 };
 
 try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-  console.log('Yest Budget handed in: app/, screenshots/ and dossier.json are in ' + out);
+  const dossier = buildDossier(outDir, caps);
+  writeFileSync(join(outDir, 'dossier.json'), dossier);
+  console.log(`Yest Budget dossier built cleanly in ${outDir} (${dossier.length} bytes).`);
 } catch (err) {
   if (err instanceof DossierError) {
-    console.error('main.ts: no dossier.json written: ' + err.message);
+    console.error(`main.ts: failed to write dossier.json: ${err.message}`);
     process.exitCode = 1;
   } else {
     throw err;

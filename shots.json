@@ -1,1 +1,6 @@
-[{"file":"1-dashboard.png","path":"#/","viewport":{"height":800,"width":1280}},{"file":"2-transactions.png","path":"#/transactions","viewport":{"height":800,"width":1280}},{"file":"3-dashboard-phone.png","path":"#/","viewport":{"height":844,"width":390}}]
+[
+  { "file": "1-dashboard.png", "path": "#/", "viewport": { "width": 1280, "height": 800 } },
+  { "file": "2-transactions.png", "path": "#/transactions", "viewport": { "width": 1280, "height": 800 } },
+  { "file": "3-budgets.png", "path": "#/budgets", "viewport": { "width": 1280, "height": 800 } },
+  { "file": "4-dashboard-phone.png", "path": "#/", "viewport": { "width": 390, "height": 844 } }
+]
