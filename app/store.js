@@ -218,12 +218,25 @@ export function updateTransaction(id, patch) {
 
 export function deleteTransaction(id) {
   const tx = state.transactions.find((t) => t.id === id);
-  if (!tx) return false;
+  if (!tx) return null;
+  const copy = clone(tx);
   if (tx.type === 'savings' && tx.goalId) {
     const goal = state.goals.find((g) => g.id === tx.goalId);
     if (goal) goal.saved = Math.max(0, Math.round((goal.saved - tx.amount) * 100) / 100);
   }
   state.transactions = state.transactions.filter((t) => t.id !== id);
+  persist();
+  return copy;
+}
+
+export function restoreTransaction(tx) {
+  if (!tx || !tx.id) return false;
+  if (state.transactions.some((t) => t.id === tx.id)) return false;
+  state.transactions.push(clone(tx));
+  if (tx.type === 'savings' && tx.goalId) {
+    const goal = state.goals.find((g) => g.id === tx.goalId);
+    if (goal) goal.saved = Math.round((goal.saved + tx.amount) * 100) / 100;
+  }
   persist();
   return true;
 }
@@ -322,7 +335,7 @@ export function addGoal(input) {
   const saved = Math.max(0, Math.round((Number(input.saved) || 0) * 100) / 100);
   const monthlyPlan = Math.max(10, Math.round((Number(input.monthlyPlan) || 100) * 100) / 100);
   if (!input.name) return null;
-  const palette = ['#0E6B4F', '#1B6B7B', '#B9770E', '#6E5A9E', '#C45335'];
+  const palette = ['var(--accent-primary)', 'var(--status-info)', 'var(--status-warn)', 'var(--cat-household)', 'var(--status-error)'];
   const goal = {
     id: 'g' + Date.now().toString(36),
     name: String(input.name).trim(),

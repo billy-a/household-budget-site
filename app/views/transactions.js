@@ -1,5 +1,5 @@
-// Full household ledger: add, inline-edit, delete, filter by month/category/type/member/search,
-// plus CSV export, JSON backup/restore, load sample data, and reset controls.
+// Household Ledger: add, inline-edit, confirmed delete with undo, multi-facet filters,
+// inline validation errors, and native <details> data backup/import/reset utilities.
 
 import { ALL_CATEGORIES, categoryColor, EXPENSE_CATEGORIES, MEMBERS, TODAY_ISO } from '../data.js';
 import { esc, formatShortDate, money, monthLabel, toCsv } from '../format.js';
@@ -13,6 +13,7 @@ import {
   loadSampleData,
   monthOf,
   resetAllData,
+  restoreTransaction,
   sortByDateDesc,
   updateTransaction,
 } from '../store.js';
@@ -26,6 +27,20 @@ const filterState = {
   sort: 'date-desc',
   editingId: null,
 };
+
+let bannerError = '';
+let outsideClickBound = false;
+
+function ensureUtilityOutsideClose() {
+  if (outsideClickBound) return;
+  outsideClickBound = true;
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('ledger-utilities');
+    if (menu?.open && !menu.contains(e.target)) {
+      menu.open = false;
+    }
+  }, true);
+}
 
 function getFilteredRows(state) {
   const targetMonth = filterState.month === 'active' ? state.activeMonth : filterState.month;
@@ -71,27 +86,42 @@ export function renderTransactions() {
     ? `${effectiveMonth}-15`
     : TODAY_ISO;
 
+  const hasAnyTransactions = state.transactions.length > 0;
+
   return `
   <section class="page-head">
-    <div>
-      <p class="eyebrow">Household Ledger</p>
-      <h1>Transactions</h1>
+    <div class="page-head-title">
+      <h1>Household Ledger</h1>
     </div>
     <div class="head-actions">
       <button class="btn-ghost" id="btn-export-csv" type="button">Export CSV</button>
-      <button class="btn-ghost" id="btn-export-json" type="button">Backup JSON</button>
-      <label class="btn-ghost file-btn">Import JSON<input id="input-import-json" type="file" accept="application/json" hidden></label>
-      <button class="btn-ghost" id="btn-load-sample" type="button">Sample Data</button>
-      <button class="btn-danger-ghost" id="btn-reset-all" type="button">Clear All</button>
+      <details class="utility-menu" id="ledger-utilities">
+        <summary>
+          <span>Data &amp; Backup</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </summary>
+        <div class="utility-dropdown" role="menu">
+          <button class="utility-item" id="btn-export-json" type="button" role="menuitem">Backup JSON</button>
+          <label class="utility-item" role="menuitem">Import JSON<input id="input-import-json" type="file" accept="application/json" hidden></label>
+          <button class="utility-item" id="btn-load-sample" type="button" role="menuitem">Restore Sample Data</button>
+          <div class="utility-divider" role="separator"></div>
+          <button class="utility-item is-danger" id="btn-reset-all" type="button" role="menuitem">Clear All Data…</button>
+        </div>
+      </details>
     </div>
   </section>
+
+  ${bannerError ? `<div class="form-alert" role="alert">${esc(bannerError)}</div>` : ''}
 
   <section class="panel form-panel">
     <div class="panel-head">
       <h2>${editing ? 'Edit Entry' : 'Record New Entry'}</h2>
-      ${editing ? `<button class="btn-ghost btn-xs" id="btn-cancel-edit" type="button">Cancel editing</button>` : `<span class="muted small">Updates dashboard charts and category envelopes immediately.</span>`}
+      ${editing ? `<button class="btn-ghost btn-xs" id="btn-cancel-edit" type="button">Cancel editing</button>` : `<span class="muted small">Updates charts and budget envelopes immediately.</span>`}
     </div>
-    <form class="tx-form" id="tx-form">
+    <div id="tx-form-error" class="form-alert" role="alert" hidden></div>
+    <form class="tx-form" id="tx-form" novalidate>
       <label>
         <span>Type</span>
         <select name="type" id="tx-type">
@@ -102,7 +132,7 @@ export function renderTransactions() {
       </label>
       <label>
         <span>Amount (USD)</span>
-        <input name="amount" type="number" min="0.01" step="0.01" required placeholder="42.50" value="${editing ? editing.amount : ''}">
+        <input name="amount" type="number" min="0.01" step="0.01" required placeholder="42.50" inputmode="decimal" value="${editing ? editing.amount : ''}">
       </label>
       <label>
         <span>Category</span>
@@ -176,21 +206,31 @@ export function renderTransactions() {
           <option value="amount-asc" ${filterState.sort === 'amount-asc' ? 'selected' : ''}>Smallest amount</option>
         </select>
       </label>
-      <button class="btn-ghost" id="f-clear" type="button">Reset</button>
+      <button class="btn-ghost btn-reset-filters" id="f-clear" type="button">Reset</button>
     </div>
 
     <div class="ledger-strip">
-      <span>Showing <strong>${rows.length}</strong> ${rows.length === 1 ? 'entry' : 'entries'}</span>
+      <span>Showing <strong class="tabular">${rows.length}</strong> ${rows.length === 1 ? 'entry' : 'entries'}</span>
       <div class="ledger-strip-totals">
-        <span>In: <strong class="pos tabular">${money(filteredIncome)}</strong></span>
-        <span>Out: <strong class="neg tabular">${money(filteredExpense)}</strong></span>
-        <span>Saved: <strong class="teal tabular">${money(filteredSavings)}</strong></span>
-        <span>Net: <strong class="tabular ${(filteredIncome - filteredExpense) >= 0 ? 'pos' : 'neg'}">${money(filteredIncome - filteredExpense, { signed: true })}</strong></span>
+        <span>In <strong class="pos tabular">${money(filteredIncome)}</strong></span>
+        <span>Out <strong class="neg tabular">${money(filteredExpense)}</strong></span>
+        <span>Saved <strong class="info tabular">${money(filteredSavings)}</strong></span>
+        <span>Net <strong class="tabular ${(filteredIncome - filteredExpense) >= 0 ? 'pos' : 'neg'}">${money(filteredIncome - filteredExpense, { signed: true })}</strong></span>
       </div>
     </div>
 
     ${rows.length === 0
-      ? `<div class="empty-state">No transactions match the current filters. <button class="link-btn" id="empty-reset" type="button">Clear filters</button></div>`
+      ? `<div class="empty-state">
+          <h2>${hasAnyTransactions ? 'No matching entries' : 'Your household book is empty'}</h2>
+          <p>${hasAnyTransactions
+            ? 'No transactions match the current filters.'
+            : 'Add your first entry above or restore the sample household dataset to explore.'}</p>
+          <div class="empty-actions">
+            ${hasAnyTransactions
+              ? `<button class="btn-ghost btn-sm" id="empty-reset" type="button">Clear filters</button>`
+              : `<button class="btn-ghost btn-sm" id="empty-sample" type="button">Restore sample data</button>`}
+          </div>
+        </div>`
       : `<div class="table-wrap"><table class="ledger-table">
           <thead>
             <tr>
@@ -204,16 +244,18 @@ export function renderTransactions() {
           </thead>
           <tbody>
             ${rows.map((t) => `<tr class="${filterState.editingId === t.id ? 'is-editing' : ''}">
-              <td class="muted nowrap">${formatShortDate(t.date)}</td>
+              <td class="muted tabular nowrap">${formatShortDate(t.date)}</td>
               <td class="desc-cell">${esc(t.note)}</td>
               <td><span class="cat-badge"><i style="background:${categoryColor(t.category)}"></i>${esc(t.category)}</span></td>
               <td><span class="member-tag">${esc(t.member || 'Shared')}</span></td>
-              <td class="num tabular ${t.type === 'income' ? 'pos' : t.type === 'savings' ? 'teal' : 'neg'}">
+              <td class="num tabular ${t.type === 'income' ? 'pos' : t.type === 'savings' ? 'info' : 'neg'}">
                 ${t.type === 'income' ? '+' : '−'}${money(t.amount)}
               </td>
-              <td class="num nowrap actions-cell">
-                <button class="btn-xs btn-ghost" data-edit="${t.id}" type="button">Edit</button>
-                <button class="btn-xs btn-danger-ghost" data-del="${t.id}" type="button">Delete</button>
+              <td class="num nowrap">
+                <div class="actions-wrap">
+                  <button class="btn-xs btn-ghost" data-edit="${t.id}" type="button">Edit</button>
+                  <button class="btn-xs btn-danger-ghost" data-del="${t.id}" data-del-name="${esc(t.note)}" type="button">Delete</button>
+                </div>
               </td>
             </tr>`).join('')}
           </tbody>
@@ -230,29 +272,58 @@ function downloadFile(filename, content, mime) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 
-export function bindTransactions(container, { rerender, notify }) {
+export function bindTransactions(container, { rerender, notify, confirmAction }) {
   const form = container.querySelector('#tx-form');
+  const formError = container.querySelector('#tx-form-error');
   const typeSelect = container.querySelector('#tx-type');
   const catSelect = container.querySelector('#tx-category');
+  const utilityMenu = container.querySelector('#ledger-utilities');
 
   const syncCatDisabled = () => {
-    const isExp = typeSelect.value === 'expense';
-    catSelect.disabled = !isExp;
+    catSelect.disabled = typeSelect.value !== 'expense';
   };
   syncCatDisabled();
   typeSelect.addEventListener('change', syncCatDisabled);
 
+  ensureUtilityOutsideClose();
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(form);
+    const amount = Number(data.get('amount'));
+    const note = String(data.get('note') || '').trim();
+    const date = String(data.get('date') || '').trim();
+
+    if (!amount || Number.isNaN(amount) || amount <= 0) {
+      formError.textContent = 'Enter a positive amount greater than $0.00.';
+      formError.hidden = false;
+      form.querySelector('input[name="amount"]')?.focus();
+      return;
+    }
+    if (!date) {
+      formError.textContent = 'Choose a valid entry date.';
+      formError.hidden = false;
+      form.querySelector('input[name="date"]')?.focus();
+      return;
+    }
+    if (!note) {
+      formError.textContent = 'Add a short description before saving this entry.';
+      formError.hidden = false;
+      form.querySelector('input[name="note"]')?.focus();
+      return;
+    }
+
+    formError.hidden = true;
+    bannerError = '';
     const payload = {
       type: data.get('type'),
-      amount: data.get('amount'),
+      amount,
       category: data.get('category'),
       member: data.get('member'),
-      date: data.get('date'),
-      note: data.get('note'),
+      date,
+      note,
     };
+
     if (filterState.editingId) {
       if (updateTransaction(filterState.editingId, payload)) {
         filterState.editingId = null;
@@ -318,6 +389,13 @@ export function bindTransactions(container, { rerender, notify }) {
   container.querySelector('#f-clear').addEventListener('click', resetFilters);
   container.querySelector('#empty-reset')?.addEventListener('click', resetFilters);
 
+  container.querySelector('#empty-sample')?.addEventListener('click', () => {
+    loadSampleData();
+    bannerError = '';
+    notify('Restored November 2026 household sample data.');
+    rerender();
+  });
+
   container.querySelectorAll('[data-edit]').forEach((btn) => {
     btn.addEventListener('click', () => {
       filterState.editingId = btn.dataset.edit;
@@ -327,10 +405,26 @@ export function bindTransactions(container, { rerender, notify }) {
   });
 
   container.querySelectorAll('[data-del]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (filterState.editingId === btn.dataset.del) filterState.editingId = null;
-      if (deleteTransaction(btn.dataset.del)) {
-        notify('Transaction removed.');
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.del;
+      const name = btn.dataset.delName || 'this entry';
+      const ok = await confirmAction({
+        title: 'Delete transaction?',
+        message: `Remove "${name}" from your household ledger? You can undo right after deleting.`,
+        confirmLabel: 'Delete entry',
+      });
+      if (!ok) return;
+      if (filterState.editingId === id) filterState.editingId = null;
+      const removed = deleteTransaction(id);
+      if (removed) {
+        notify(`Deleted "${removed.note}".`, {
+          undo: () => {
+            if (restoreTransaction(removed)) {
+              notify(`Restored "${removed.note}".`);
+              rerender();
+            }
+          },
+        });
         rerender();
       }
     });
@@ -343,33 +437,47 @@ export function bindTransactions(container, { rerender, notify }) {
   });
 
   container.querySelector('#btn-export-json').addEventListener('click', () => {
+    if (utilityMenu) utilityMenu.open = false;
     downloadFile('yest-budget-backup.json', exportStateJson(), 'application/json');
     notify('Saved full JSON backup.');
   });
 
   container.querySelector('#input-import-json').addEventListener('change', async (e) => {
+    if (utilityMenu) utilityMenu.open = false;
     const file = e.target.files?.[0];
     if (!file) return;
     try {
       const text = await file.text();
       importStateJson(text);
+      bannerError = '';
       notify(`Imported backup from ${file.name}.`);
       rerender();
     } catch (err) {
-      notify(`Import failed: ${err.message}`);
+      bannerError = `Could not import ${file.name}: ${err.message}. Check that the file is a valid Yest Budget JSON backup.`;
+      rerender();
     }
   });
 
   container.querySelector('#btn-load-sample').addEventListener('click', () => {
+    if (utilityMenu) utilityMenu.open = false;
     loadSampleData();
     filterState.editingId = null;
+    bannerError = '';
     notify('Restored November 2026 household sample data.');
     rerender();
   });
 
-  container.querySelector('#btn-reset-all').addEventListener('click', () => {
+  container.querySelector('#btn-reset-all').addEventListener('click', async () => {
+    if (utilityMenu) utilityMenu.open = false;
+    const ok = await confirmAction({
+      title: 'Clear all household data?',
+      message: 'This deletes all transactions, bills, and savings goals stored in this browser. Export a JSON backup first if you want to keep a copy.',
+      confirmLabel: 'Clear all data',
+    });
+    if (!ok) return;
     resetAllData();
     filterState.editingId = null;
+    bannerError = '';
     notify('Cleared household book. Ready for fresh entries.');
     rerender();
   });

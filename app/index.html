@@ -2,46 +2,255 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Yest Budget — an offline-first household budget book for monthly cash flow, zero-based envelopes, recurring bills, and savings goals.">
+  <meta name="color-scheme" content="light dark">
   <title>Yest Budget — Household Money Book</title>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="main.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#app">Skip to main content</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#/">
-        <span class="brand-mark" aria-hidden="true">Y</span>
-        <span class="brand-text">Yest <em>Budget</em></span>
-      </a>
-      <nav class="nav" aria-label="Primary">
-        <a href="#/" data-route="dashboard">Overview</a>
-        <a href="#/transactions" data-route="transactions">Ledger</a>
-        <a href="#/budgets" data-route="budgets">Budgets</a>
-        <a href="#/bills" data-route="bills">Bills</a>
-        <a href="#/goals" data-route="goals">Goals</a>
+
+  <div class="app-shell">
+    <!-- Desktop Slim Sidebar Rail -->
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-head">
+        <a class="brand" href="#/">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/>
+              <path d="M8 9h8M8 13h5M8 17h3"/>
+            </svg>
+          </span>
+          <span class="brand-stack">
+            <span class="brand-name">Yest Budget</span>
+            <span class="brand-sub" id="sidebar-household">Hartono-Lin Home</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="side-nav" aria-label="Primary">
+        <a href="#/" data-route="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+          </svg>
+          <span>Overview</span>
+        </a>
+        <a href="#/transactions" data-route="transactions">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+          <span>Ledger</span>
+        </a>
+        <a href="#/budgets" data-route="budgets">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <path d="M3 10h18"/>
+            <path d="M15 14h2"/>
+          </svg>
+          <span>Budgets</span>
+        </a>
+        <a href="#/bills" data-route="bills">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="2"/>
+            <path d="M8 2v4M16 2v4M3 10h18"/>
+          </svg>
+          <span>Bills</span>
+        </a>
+        <a href="#/goals" data-route="goals">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="5"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>Goals</span>
+        </a>
       </nav>
-      <div class="topbar-tools">
-        <label class="month-picker" for="global-month">
-          <span class="sr-only">Active month</span>
-          <select id="global-month" aria-label="Select budget month"></select>
-        </label>
-        <a class="btn-quick" href="#/transactions?new=1">+ Record</a>
+
+      <div class="sidebar-foot">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme">
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span class="theme-label">Dark mode</span>
+        </button>
+        <div class="offline-note">
+          <span class="offline-dot" aria-hidden="true"></span>
+          <span>Offline · Local storage</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Workspace Column -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand brand-mobile" href="#/">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/>
+                <path d="M8 9h8M8 13h5M8 17h3"/>
+              </svg>
+            </span>
+            <span class="brand-name">Yest Budget</span>
+          </a>
+
+          <div class="topbar-context" id="topbar-context">
+            <span class="mono-meta" id="topbar-meta">Offline money book</span>
+          </div>
+
+          <div class="topbar-tools">
+            <label class="month-picker" for="global-month">
+              <span class="sr-only">Active budget month</span>
+              <select id="global-month" aria-label="Select budget month"></select>
+            </label>
+            <button class="btn-icon theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch color theme" title="Toggle light or dark theme">
+              <span class="theme-icon" aria-hidden="true"></span>
+            </button>
+            <button class="btn-primary btn-record" id="btn-open-record" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              <span>Record</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="app" tabindex="-1" aria-live="polite"></main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <span>Yest Budget · Household Money Book</span>
+          <span class="mono-meta">100% offline · Saved locally · Zero network calls</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Mobile Thumb-Friendly Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Mobile primary navigation">
+    <a href="#/" data-route="dashboard">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+        <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+        <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+      </svg>
+      <span>Overview</span>
+    </a>
+    <a href="#/transactions" data-route="transactions">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h10"/>
+      </svg>
+      <span>Ledger</span>
+    </a>
+    <a href="#/budgets" data-route="budgets">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <path d="M3 10h18"/>
+        <path d="M15 14h2"/>
+      </svg>
+      <span>Budgets</span>
+    </a>
+    <a href="#/bills" data-route="bills">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="17" rx="2"/>
+        <path d="M8 2v4M16 2v4M3 10h18"/>
+      </svg>
+      <span>Bills</span>
+    </a>
+    <a href="#/goals" data-route="goals">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="12" cy="12" r="5"/>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>Goals</span>
+    </a>
+  </nav>
+
+  <!-- Native <dialog> Quick Record Modal (Reachable from every view) -->
+  <dialog id="quick-record-dialog" class="modal-dialog" aria-labelledby="qr-title">
+    <form class="dialog-card" id="qr-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="qr-title">Record Entry</h2>
+        <button class="btn-icon" type="button" data-close-dialog aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="qr-error" class="form-alert" role="alert" hidden></div>
+      <div class="dialog-body stack-form">
+        <div class="field-pair">
+          <label>
+            <span>Type</span>
+            <select name="type" id="qr-type">
+              <option value="expense" selected>Expense</option>
+              <option value="income">Income</option>
+              <option value="savings">Savings Transfer</option>
+            </select>
+          </label>
+          <label>
+            <span>Amount (USD)</span>
+            <input name="amount" id="qr-amount" type="number" min="0.01" step="0.01" required placeholder="42.50" inputmode="decimal">
+          </label>
+        </div>
+        <div class="field-pair">
+          <label>
+            <span>Category</span>
+            <select name="category" id="qr-category"></select>
+          </label>
+          <label>
+            <span>Member</span>
+            <select name="member" id="qr-member"></select>
+          </label>
+        </div>
+        <div class="field-pair">
+          <label>
+            <span>Date</span>
+            <input name="date" id="qr-date" type="date" required>
+          </label>
+          <label>
+            <span>Description</span>
+            <input name="note" id="qr-note" type="text" required placeholder="e.g. Farmers market groceries">
+          </label>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn-ghost" type="button" data-close-dialog>Cancel</button>
+        <button class="btn-primary" type="submit">Save Entry</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native <dialog> Confirmation Modal for Isolated Destructive Actions -->
+  <dialog id="confirm-dialog" class="modal-dialog modal-compact" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <h2 id="confirm-title">Confirm action</h2>
+        <button class="btn-icon" type="button" data-close-dialog aria-label="Close confirmation">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <p id="confirm-message" class="dialog-copy"></p>
+      <div class="dialog-foot">
+        <button class="btn-ghost" type="button" data-close-dialog>Cancel</button>
+        <button class="btn-danger" id="confirm-accept" type="button">Confirm</button>
       </div>
     </div>
-  </header>
+  </dialog>
 
-  <main id="app" tabindex="-1" aria-live="polite"></main>
-
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <span><strong>Yest Budget</strong> — Household Money Book by Billy.</span>
-      <span>100% offline · Saved locally in your browser · Zero network requests.</span>
-    </div>
-  </footer>
+  <!-- Non-blocking Live Toast with Optional Undo Action -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-msg"></span>
+    <button id="toast-undo" class="toast-undo" type="button" hidden>Undo</button>
+  </div>
 </body>
 </html>

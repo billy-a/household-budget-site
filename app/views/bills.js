@@ -1,5 +1,5 @@
-// Recurring bills calendar, autopay tracker, one-click Mark Paid synced to ledger,
-// and end-of-month cash runway projection.
+// Recurring bills schedule, autopay tracker, one-click Mark Paid synced to ledger,
+// isolated removal confirmation, and end-of-month cash runway projection.
 
 import { renderRunwayChart } from '../charts.js';
 import { categoryColor, DEFAULT_MONTH, EXPENSE_CATEGORIES, MEMBERS, TODAY_ISO } from '../data.js';
@@ -30,44 +30,46 @@ export function renderBills() {
 
   return `
   <section class="page-head">
-    <div>
-      <p class="eyebrow">Scheduled Commitments · ${esc(monthLabel(ym))}</p>
+    <div class="page-head-title">
       <h1>Recurring Bills &amp; Runway</h1>
+      <p class="page-sub">Scheduled commitments for ${esc(monthLabel(ym))}</p>
     </div>
     <div class="head-status">
       <span class="pill ${projectedMonthEnd >= 0 ? 'pill-good' : 'pill-bad'}">
-        Projected month-end cash: <strong class="tabular">${money(projectedMonthEnd)}</strong>
+        Month-end projection <strong class="tabular">${money(projectedMonthEnd)}</strong>
       </span>
     </div>
   </section>
 
-  <section class="kpi-grid">
-    <article class="kpi-card">
-      <span class="kpi-label">Fixed Monthly Bills</span>
-      <strong class="kpi-value tabular">${money(totalFixed)}</strong>
-      <span class="kpi-meta">${bills.length} recurring items</span>
+  <section class="kpi-strip-3" aria-label="Recurring bills summary">
+    <article class="metric-card metric-hero">
+      <div class="metric-hero-top">
+        <div>
+          <span class="metric-label">After Remaining Bills</span>
+          <div class="metric-figure ${projectedMonthEnd >= 0 ? 'pos' : 'neg'}">${money(projectedMonthEnd)}</div>
+        </div>
+        <span class="mono-meta">${bills.length} scheduled</span>
+      </div>
+      <span class="metric-meta">Fixed total <span class="tabular">${money(totalFixed)}</span> · safe discretionary cushion</span>
     </article>
-    <article class="kpi-card">
-      <span class="kpi-label">Paid This Month</span>
-      <strong class="kpi-value tabular pos">${money(paidTotal)}</strong>
-      <span class="kpi-meta">${bills.length - unpaidCount} of ${bills.length} cleared</span>
+
+    <article class="metric-card">
+      <span class="metric-label">Paid This Month</span>
+      <strong class="metric-figure pos">${money(paidTotal)}</strong>
+      <span class="metric-meta">${bills.length - unpaidCount} of ${bills.length} cleared</span>
     </article>
-    <article class="kpi-card">
-      <span class="kpi-label">Still Due</span>
-      <strong class="kpi-value tabular ${unpaidTotal > 0 ? 'neg' : 'pos'}">${money(unpaidTotal)}</strong>
-      <span class="kpi-meta">${unpaidCount} upcoming ${unpaidCount === 1 ? 'bill' : 'bills'}</span>
-    </article>
-    <article class="kpi-card kpi-featured">
-      <span class="kpi-label">After Remaining Bills</span>
-      <strong class="kpi-value tabular ${projectedMonthEnd >= 0 ? 'pos' : 'neg'}">${money(projectedMonthEnd)}</strong>
-      <span class="kpi-meta">Safe discretionary cushion</span>
+
+    <article class="metric-card">
+      <span class="metric-label">Still Due</span>
+      <strong class="metric-figure ${unpaidTotal > 0 ? 'neg' : 'pos'}">${money(unpaidTotal)}</strong>
+      <span class="metric-meta">${unpaidCount} upcoming ${unpaidCount === 1 ? 'bill' : 'bills'}</span>
     </article>
   </section>
 
   <section class="panel">
     <div class="panel-head">
       <h2>End-of-Month Cash Runway</h2>
-      <span class="muted small">Starts from current available cash (${moneyWhole(summary.availableToSpend)}) and subtracts unpaid due dates.</span>
+      <span class="muted small">Starts from current available cash (<span class="tabular">${moneyWhole(summary.availableToSpend)}</span>) and subtracts unpaid due dates.</span>
     </div>
     ${renderRunwayChart(summary.availableToSpend, bills, currentDay, totalDays)}
   </section>
@@ -76,10 +78,13 @@ export function renderBills() {
     <article class="panel">
       <div class="panel-head">
         <h2>Bill Schedule</h2>
-        <span class="muted small">Marking a bill paid automatically records it in the ledger.</span>
+        <span class="muted small">Marking a bill paid logs it to the ledger automatically.</span>
       </div>
       ${bills.length === 0
-        ? `<p class="muted">No recurring bills added yet.</p>`
+        ? `<div class="empty-state">
+            <h2>No recurring bills scheduled</h2>
+            <p>Add rent, utilities, or subscriptions on the right to project your month-end cash runway.</p>
+          </div>`
         : `<div class="table-wrap"><table class="ledger-table">
             <thead>
               <tr>
@@ -93,10 +98,10 @@ export function renderBills() {
             </thead>
             <tbody>
               ${bills.map((b) => `<tr>
-                <td class="muted nowrap">Day ${b.dueDay}</td>
+                <td class="muted tabular nowrap">Day ${b.dueDay}</td>
                 <td>
-                  <strong>${esc(b.name)}</strong>
-                  <div class="muted small">${esc(b.member || 'Shared')} · ${b.autopay ? 'Autopay' : 'Manual pay'}</div>
+                  <span class="desc-cell">${esc(b.name)}</span>
+                  <div class="mono-meta">${esc(b.member || 'Shared')} · ${b.autopay ? 'Autopay' : 'Manual'}</div>
                 </td>
                 <td><span class="cat-badge"><i style="background:${categoryColor(b.category)}"></i>${esc(b.category)}</span></td>
                 <td>
@@ -104,12 +109,14 @@ export function renderBills() {
                     ${b.status === 'paid' ? 'Paid' : b.status === 'soon' ? 'Due soon' : b.status === 'overdue' ? 'Overdue' : 'Upcoming'}
                   </span>
                 </td>
-                <td class="num tabular strong">${money(b.amount)}</td>
-                <td class="num nowrap actions-cell">
-                  <button class="btn-xs ${b.paid ? 'btn-ghost' : 'btn-primary'}" data-toggle-bill="${b.id}" type="button">
-                    ${b.paid ? 'Undo' : 'Mark paid'}
-                  </button>
-                  <button class="btn-xs btn-danger-ghost" data-del-bill="${b.id}" type="button">Remove</button>
+                <td class="num tabular medium">${money(b.amount)}</td>
+                <td class="num nowrap">
+                  <div class="actions-wrap">
+                    <button class="btn-xs ${b.paid ? 'btn-ghost' : 'btn-primary'}" data-toggle-bill="${b.id}" type="button">
+                      ${b.paid ? 'Undo' : 'Mark paid'}
+                    </button>
+                    <button class="btn-xs btn-danger-ghost" data-del-bill="${b.id}" data-del-name="${esc(b.name)}" type="button">Remove</button>
+                  </div>
                 </td>
               </tr>`).join('')}
             </tbody>
@@ -120,7 +127,8 @@ export function renderBills() {
       <div class="panel-head">
         <h2>Add Recurring Bill</h2>
       </div>
-      <form class="stack-form" id="bill-form">
+      <div id="bill-form-error" class="form-alert" role="alert" hidden></div>
+      <form class="stack-form" id="bill-form" novalidate>
         <label>
           <span>Bill Name</span>
           <input name="name" type="text" required placeholder="e.g. Home Insurance">
@@ -128,11 +136,11 @@ export function renderBills() {
         <div class="field-pair">
           <label>
             <span>Amount (USD)</span>
-            <input name="amount" type="number" min="1" step="0.01" required placeholder="85.00">
+            <input name="amount" type="number" min="1" step="0.01" required placeholder="85.00" inputmode="decimal">
           </label>
           <label>
             <span>Due Day (1–31)</span>
-            <input name="dueDay" type="number" min="1" max="31" required value="15">
+            <input name="dueDay" type="number" min="1" max="31" required value="15" inputmode="numeric">
           </label>
         </div>
         <div class="field-pair">
@@ -159,33 +167,76 @@ export function renderBills() {
   </section>`;
 }
 
-export function bindBills(container, { rerender, notify }) {
+export function bindBills(container, { rerender, notify, confirmAction }) {
   container.querySelectorAll('[data-toggle-bill]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const res = toggleBillPaid(btn.dataset.toggleBill);
+      const id = btn.dataset.toggleBill;
+      const res = toggleBillPaid(id);
       if (!res) return;
-      notify(res.paid
-        ? `Paid ${res.bill.name} and added ${money(res.bill.amount)} to ledger.`
-        : `Reopened ${res.bill.name} and removed scheduled ledger entry.`);
+      notify(
+        res.paid
+          ? `Paid ${res.bill.name} and added ${money(res.bill.amount)} to ledger.`
+          : `Reopened ${res.bill.name} and removed scheduled ledger entry.`,
+        {
+          undo: () => {
+            toggleBillPaid(id);
+            notify(`Reverted status for ${res.bill.name}.`);
+            rerender();
+          },
+        },
+      );
       rerender();
     });
   });
 
   container.querySelectorAll('[data-del-bill]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
+      const name = btn.dataset.delName || 'this bill';
+      const ok = await confirmAction({
+        title: 'Remove recurring bill?',
+        message: `Remove "${name}" from your monthly schedule? Existing ledger entries stay intact.`,
+        confirmLabel: 'Remove bill',
+      });
+      if (!ok) return;
       deleteBill(btn.dataset.delBill);
-      notify('Removed recurring bill.');
+      notify(`Removed ${name} from bill schedule.`);
       rerender();
     });
   });
 
-  container.querySelector('#bill-form').addEventListener('submit', (e) => {
+  const form = container.querySelector('#bill-form');
+  const errEl = container.querySelector('#bill-form-error');
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const data = new FormData(e.target);
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').trim();
+    const amount = Number(data.get('amount'));
+    const dueDay = Number(data.get('dueDay'));
+
+    if (!name) {
+      errEl.textContent = 'Enter a bill name before adding to the schedule.';
+      errEl.hidden = false;
+      form.querySelector('input[name="name"]')?.focus();
+      return;
+    }
+    if (!amount || Number.isNaN(amount) || amount <= 0) {
+      errEl.textContent = 'Enter a valid monthly amount greater than $0.00.';
+      errEl.hidden = false;
+      form.querySelector('input[name="amount"]')?.focus();
+      return;
+    }
+    if (!dueDay || Number.isNaN(dueDay) || dueDay < 1 || dueDay > 31) {
+      errEl.textContent = 'Due day must be between 1 and 31.';
+      errEl.hidden = false;
+      form.querySelector('input[name="dueDay"]')?.focus();
+      return;
+    }
+
+    errEl.hidden = true;
     const created = addBill({
-      name: data.get('name'),
-      amount: data.get('amount'),
-      dueDay: data.get('dueDay'),
+      name,
+      amount,
+      dueDay,
       category: data.get('category'),
       member: data.get('member'),
       autopay: data.get('autopay') === 'on',

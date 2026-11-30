@@ -7,17 +7,17 @@ export const TODAY_ISO = '2026-11-24';
 export const MEMBERS = ['Shared', 'Billy', 'Maya'];
 
 export const CATEGORY_META = [
-  { name: 'Housing', color: '#14533C', group: 'Fixed' },
-  { name: 'Groceries', color: '#1F7A5C', group: 'Essentials' },
-  { name: 'Utilities', color: '#2B6CB0', group: 'Fixed' },
-  { name: 'Transport', color: '#C07A1C', group: 'Essentials' },
-  { name: 'Dining', color: '#C45335', group: 'Lifestyle' },
-  { name: 'Health', color: '#1B7F8C', group: 'Essentials' },
-  { name: 'Household', color: '#6E5A9E', group: 'Essentials' },
-  { name: 'Education', color: '#A36A1F', group: 'Growth' },
-  { name: 'Leisure', color: '#B84A62', group: 'Lifestyle' },
-  { name: 'Savings', color: '#2C7A7B', group: 'Goals' },
-  { name: 'Income', color: '#0E6B4F', group: 'Income' },
+  { name: 'Housing', color: 'var(--cat-housing)', group: 'Fixed' },
+  { name: 'Groceries', color: 'var(--cat-groceries)', group: 'Essentials' },
+  { name: 'Utilities', color: 'var(--cat-utilities)', group: 'Fixed' },
+  { name: 'Transport', color: 'var(--cat-transport)', group: 'Essentials' },
+  { name: 'Dining', color: 'var(--cat-dining)', group: 'Lifestyle' },
+  { name: 'Health', color: 'var(--cat-health)', group: 'Essentials' },
+  { name: 'Household', color: 'var(--cat-household)', group: 'Essentials' },
+  { name: 'Education', color: 'var(--cat-education)', group: 'Growth' },
+  { name: 'Leisure', color: 'var(--cat-leisure)', group: 'Lifestyle' },
+  { name: 'Savings', color: 'var(--cat-savings)', group: 'Goals' },
+  { name: 'Income', color: 'var(--cat-income)', group: 'Income' },
 ];
 
 export const EXPENSE_CATEGORIES = CATEGORY_META
@@ -27,7 +27,7 @@ export const EXPENSE_CATEGORIES = CATEGORY_META
 export const ALL_CATEGORIES = CATEGORY_META.map((c) => c.name);
 
 export function categoryColor(name) {
-  return CATEGORY_META.find((c) => c.name === name)?.color || '#53615A';
+  return CATEGORY_META.find((c) => c.name === name)?.color || 'var(--cat-other)';
 }
 
 export const DEFAULT_BUDGETS = {
@@ -60,7 +60,7 @@ export const SAMPLE_GOALS = [
     target: 15000,
     saved: 10450,
     monthlyPlan: 650,
-    color: '#0E6B4F',
+    color: 'var(--accent-primary)',
     note: 'High-yield liquid reserve covering core household expenses.',
   },
   {
@@ -70,7 +70,7 @@ export const SAMPLE_GOALS = [
     target: 3000,
     saved: 1820,
     monthlyPlan: 200,
-    color: '#1B6B7B',
+    color: 'var(--status-info)',
     note: 'Covers HVAC servicing, washer replacement, and annual upkeep.',
   },
   {
@@ -80,7 +80,7 @@ export const SAMPLE_GOALS = [
     target: 4200,
     saved: 1560,
     monthlyPlan: 250,
-    color: '#B9770E',
+    color: 'var(--status-warn)',
     note: 'Flights, lodging, and local rail passes saved ahead of time.',
   },
 ];

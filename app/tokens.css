@@ -1,0 +1,288 @@
+/* ==========================================================================
+   Yest Budget — Design Tokens (Quiet Ledger · Adaptive Dual-Mode)
+   Generated via yest-ui-blueprint | Last Verified: 2026-11-30
+   Color architecture: 60% Warm Linen Canvas / 30% Tonal Paper Surface / 10% Forest Accent
+   Zero external network requests · Offline-first OS typography & semantic tokens
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Typography — Zero-Latency Native Sans + Monospace Metadata/Numeric Layer */
+  --font-sans: "Segoe UI Variable", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* Disciplined Dashboard Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.8125rem;    /* 13px */
+  --text-base: 0.9375rem;  /* 15px */
+  --text-md: 1rem;         /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.5rem;       /* 24px */
+  --text-2xl: clamp(1.5rem, 2.2vw, 1.875rem);     /* 24px -> 30px page title */
+  --text-hero: clamp(1.75rem, 2.8vw, 2.25rem);    /* 28px -> 36px hero KPI */
+
+  --tracking-tight: -0.024em;
+  --tracking-snug: -0.014em;
+  --tracking-mono: -0.01em;
+  --leading-display: 1.08;
+  --leading-heading: 1.22;
+  --leading-body: 1.5;
+
+  /* 60-30-10 Semantic Color Tokens — Light Mode (Quiet Ledger / Anti-Digital Warmth) */
+  --bg-canvas: #f3f0e8;          /* 60% warm aged-linen ground (zero pure #ffffff glare) */
+  --bg-surface: #faf8f3;         /* 30% elevated warm paper cards & panels */
+  --bg-rail: #e9e4d9;            /* Recessed sidebar rail, bottom bar, subtle strips */
+  --bg-surface-hover: #efece3;   /* Row hover, ghost button hover */
+  --bg-input: #fcfbf8;           /* Clean warm input field surface */
+  --bg-input-disabled: #e7e2d7;
+
+  --ink-primary: #1a211d;        /* Deep warm charcoal-pine (never harsh #000000) */
+  --ink-secondary: #3c4741;
+  --ink-muted: #525d56;          /* >= 5.5:1 on --bg-surface & --bg-canvas */
+  --ink-subtle: #66726b;
+
+  --border-subtle: #dcd6c8;
+  --border-soft: #e7e2d7;
+  --border-strong: #beb6a4;
+
+  /* 10% Accent — Deep Forest Spruce reserved for primary CTAs & active indicators */
+  --accent-primary: #14533c;
+  --accent-primary-hover: #0f412f;
+  --accent-soft: #e2eee8;
+  --accent-border: #b8d5c7;
+  --accent-ink: #faf8f3;
+
+  /* Semantic Status Tokens (Strictly separated from primary accent) */
+  --status-success: #156647;
+  --status-success-bg: #e4f1ea;
+  --status-success-border: #bddbc9;
+
+  --status-warn: #965b0e;
+  --status-warn-bg: #f8eed9;
+  --status-warn-border: #e6cca0;
+
+  --status-error: #b4422c;
+  --status-error-bg: #f9e9e5;
+  --status-error-border: #e6bdb4;
+
+  --status-info: #1e6270;
+  --status-info-bg: #e3f0f3;
+  --status-info-border: #b8d6dd;
+
+  /* Chart & Data-Viz Semantic Palette (Light) */
+  --chart-track: #e6e1d5;
+  --chart-grid: #dfd9cc;
+  --chart-axis: #c8c1b1;
+  --chart-income: #14533c;
+  --chart-income-muted: #7fae9b;
+  --chart-expense: #b4422c;
+  --chart-expense-muted: #d89b8d;
+  --chart-runway-fill: rgba(20, 83, 60, 0.12);
+  --chart-dot-stroke: #faf8f3;
+
+  /* Category Palette Tokens (Harmonized to Quiet Ledger) */
+  --cat-housing: #164e3b;
+  --cat-groceries: #257a5b;
+  --cat-utilities: #29618f;
+  --cat-transport: #a86c1c;
+  --cat-dining: #b4422c;
+  --cat-health: #1e6d7a;
+  --cat-household: #69578c;
+  --cat-education: #8c5c23;
+  --cat-leisure: #9e465c;
+  --cat-savings: #1e6270;
+  --cat-income: #14533c;
+  --cat-other: #78827c;
+
+  /* Focus, Elevation & Shadows (Restrained tactile depth) */
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+  --shadow-sm: 0 1px 2px rgba(26, 33, 29, 0.05);
+  --shadow-md: 0 2px 6px rgba(26, 33, 29, 0.06), 0 10px 24px rgba(26, 33, 29, 0.04);
+  --shadow-dialog: 0 18px 48px rgba(17, 20, 18, 0.24);
+  --backdrop-color: rgba(20, 25, 22, 0.48);
+
+  /* Layout, Spacing & Radii */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --sidebar-width: 224px;
+  --topbar-height: 56px;
+  --bottom-nav-height: 64px;
+  --container-max: 72.5rem;      /* 1160px */
+  --gutter-inline: clamp(0.875rem, 2.2vw, 1.75rem);
+
+  --radius-xs: 0.375rem;         /* 6px */
+  --radius-sm: 0.5rem;           /* 8px */
+  --radius-md: 0.75rem;          /* 12px */
+  --radius-lg: 1rem;             /* 16px */
+  --radius-pill: 9999px;
+
+  /* Motion — INP-safe, crisp <160ms feedback (Taste Dial: 2/10) */
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Adaptive Dark Mode — OLED-Friendly Deep Forest Charcoal (System Preference) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-canvas: #111412;
+    --bg-surface: #181d1a;
+    --bg-rail: #141816;
+    --bg-surface-hover: #212824;
+    --bg-input: #141916;
+    --bg-input-disabled: #1e2420;
+
+    --ink-primary: #eef1ed;
+    --ink-secondary: #cfd6d1;
+    --ink-muted: #9da8a1;
+    --ink-subtle: #808c85;
+
+    --border-subtle: #28312c;
+    --border-soft: #212924;
+    --border-strong: #3b4740;
+
+    --accent-primary: #4db88e;
+    --accent-primary-hover: #65caa2;
+    --accent-soft: #172e25;
+    --accent-border: #254f3f;
+    --accent-ink: #0b1611;
+
+    --status-success: #52c795;
+    --status-success-bg: #152b22;
+    --status-success-border: #224a3a;
+
+    --status-warn: #e6ad49;
+    --status-warn-bg: #2e2412;
+    --status-warn-border: #4f3d1d;
+
+    --status-error: #ee7e68;
+    --status-error-bg: #311a16;
+    --status-error-border: #592e27;
+
+    --status-info: #62b6c7;
+    --status-info-bg: #14292e;
+    --status-info-border: #234952;
+
+    --chart-track: #242d28;
+    --chart-grid: #252e29;
+    --chart-axis: #36423b;
+    --chart-income: #4db88e;
+    --chart-income-muted: #2d6650;
+    --chart-expense: #e87a64;
+    --chart-expense-muted: #7a4439;
+    --chart-runway-fill: rgba(77, 184, 142, 0.16);
+    --chart-dot-stroke: #181d1a;
+
+    --cat-housing: #42b587;
+    --cat-groceries: #68c9a1;
+    --cat-utilities: #5ea0d4;
+    --cat-transport: #df9f44;
+    --cat-dining: #e87a64;
+    --cat-health: #4eb6c4;
+    --cat-household: #a492cc;
+    --cat-education: #cf934c;
+    --cat-leisure: #d47b91;
+    --cat-savings: #62b6c7;
+    --cat-income: #4db88e;
+    --cat-other: #8c9690;
+
+    --shadow-sm: none;
+    --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.03);
+    --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.65);
+    --backdrop-color: rgba(6, 8, 7, 0.72);
+  }
+}
+
+/* Explicit Dark Override via Theme Toggle */
+:root[data-theme="dark"] {
+  --bg-canvas: #111412;
+  --bg-surface: #181d1a;
+  --bg-rail: #141816;
+  --bg-surface-hover: #212824;
+  --bg-input: #141916;
+  --bg-input-disabled: #1e2420;
+
+  --ink-primary: #eef1ed;
+  --ink-secondary: #cfd6d1;
+  --ink-muted: #9da8a1;
+  --ink-subtle: #808c85;
+
+  --border-subtle: #28312c;
+  --border-soft: #212924;
+  --border-strong: #3b4740;
+
+  --accent-primary: #4db88e;
+  --accent-primary-hover: #65caa2;
+  --accent-soft: #172e25;
+  --accent-border: #254f3f;
+  --accent-ink: #0b1611;
+
+  --status-success: #52c795;
+  --status-success-bg: #152b22;
+  --status-success-border: #224a3a;
+
+  --status-warn: #e6ad49;
+  --status-warn-bg: #2e2412;
+  --status-warn-border: #4f3d1d;
+
+  --status-error: #ee7e68;
+  --status-error-bg: #311a16;
+  --status-error-border: #592e27;
+
+  --status-info: #62b6c7;
+  --status-info-bg: #14292e;
+  --status-info-border: #234952;
+
+  --chart-track: #242d28;
+  --chart-grid: #252e29;
+  --chart-axis: #36423b;
+  --chart-income: #4db88e;
+  --chart-income-muted: #2d6650;
+  --chart-expense: #e87a64;
+  --chart-expense-muted: #7a4439;
+  --chart-runway-fill: rgba(77, 184, 142, 0.16);
+  --chart-dot-stroke: #181d1a;
+
+  --cat-housing: #42b587;
+  --cat-groceries: #68c9a1;
+  --cat-utilities: #5ea0d4;
+  --cat-transport: #df9f44;
+  --cat-dining: #e87a64;
+  --cat-health: #4eb6c4;
+  --cat-household: #a492cc;
+  --cat-education: #cf934c;
+  --cat-leisure: #d47b91;
+  --cat-savings: #62b6c7;
+  --cat-income: #4db88e;
+  --cat-other: #8c9690;
+
+  --shadow-sm: none;
+  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --backdrop-color: rgba(6, 8, 7, 0.72);
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

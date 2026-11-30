@@ -1,5 +1,5 @@
-// Dashboard overview — designed so the entire household financial picture
-// reads clearly at a glance on both desktop (1280x800) and mobile (390x844).
+// Dashboard overview — asymmetric Bento hierarchy designed so household cash flow
+// reads immediately on desktop (1280x800) and mobile (390x844) in Light & Dark modes.
 
 import { categoryColor, EXPENSE_CATEGORIES } from '../data.js';
 import { renderCashFlowChart, renderDonutChart } from '../charts.js';
@@ -27,6 +27,8 @@ export function renderDashboard() {
   const unpaidTotal = unpaidBills.reduce((s, b) => s + b.amount, 0);
   const overCats = EXPENSE_CATEGORIES.filter((c) => (spent[c] || 0) > (state.budgets[c] || 0));
   const usedBudgetPct = clamp(pct(summary.expenses, summary.totalBudgeted), 0, 100);
+  const rawBudgetPct = pct(summary.expenses, summary.totalBudgeted);
+  const meterClass = rawBudgetPct > 100 ? 'is-over' : rawBudgetPct >= 85 ? 'is-tight' : '';
 
   const recentRows = sortByDateDesc(
     state.transactions.filter((t) => monthOf(t) === ym),
@@ -34,44 +36,58 @@ export function renderDashboard() {
 
   const totalGoalSaved = state.goals.reduce((s, g) => s + g.saved, 0);
   const totalGoalTarget = state.goals.reduce((s, g) => s + g.target, 0);
-  const topGoal = state.goals[0];
 
   return `
   <section class="page-head">
-    <div>
-      <p class="eyebrow">${esc(state.householdName)} · Monthly Book</p>
+    <div class="page-head-title">
       <h1>${esc(monthLabel(ym))} Overview</h1>
     </div>
     <div class="head-status">
       <span class="pill ${summary.remainingBudget >= 0 ? 'pill-good' : 'pill-bad'}">
-        Safe pace: <strong class="tabular">${moneyWhole(summary.dailySafeSpend)}/day</strong> (${summary.daysLeft}d left)
+        Safe pace <strong class="tabular">${moneyWhole(summary.dailySafeSpend)}/day</strong> · ${summary.daysLeft}d left
       </span>
       ${overCats.length > 0
-        ? `<a class="pill pill-warn" href="#/budgets">${overCats.length} ${overCats.length === 1 ? 'category' : 'categories'} over limit</a>`
+        ? `<a class="pill pill-warn" href="#/budgets">${overCats.length} ${overCats.length === 1 ? 'envelope' : 'envelopes'} over limit</a>`
         : `<span class="pill pill-good">All envelopes on track</span>`}
     </div>
   </section>
 
-  <section class="kpi-grid" aria-label="Monthly summary metrics">
-    <article class="kpi-card kpi-featured">
-      <span class="kpi-label">Available Cash Flow</span>
-      <strong class="kpi-value tabular ${summary.availableToSpend >= 0 ? 'pos' : 'neg'}">${money(summary.availableToSpend)}</strong>
-      <span class="kpi-meta">After ${moneyWhole(summary.savedTransfers)} moved to goals</span>
+  <section class="bento-overview" aria-label="Monthly cash flow summary">
+    <article class="metric-card metric-hero">
+      <div class="metric-hero-top">
+        <div>
+          <span class="metric-label">Available Cash Flow</span>
+          <div class="metric-figure ${summary.availableToSpend >= 0 ? 'pos' : 'neg'}">${money(summary.availableToSpend)}</div>
+        </div>
+        <span class="mono-meta">${summary.txCount} ${summary.txCount === 1 ? 'entry' : 'entries'}</span>
+      </div>
+      <div class="hero-breakdown">
+        <div class="hero-stat">
+          <span>Income</span>
+          <strong class="pos">${money(summary.income)}</strong>
+        </div>
+        <div class="hero-stat">
+          <span>Expenses</span>
+          <strong class="neg">${money(summary.expenses)}</strong>
+        </div>
+        <div class="hero-stat">
+          <span>To Goals</span>
+          <strong class="info">${money(summary.savedTransfers)}</strong>
+        </div>
+      </div>
     </article>
-    <article class="kpi-card">
-      <span class="kpi-label">Household Income</span>
-      <strong class="kpi-value tabular pos">${money(summary.income)}</strong>
-      <span class="kpi-meta">${summary.txCount} ledger entries in ${esc(monthLabel(ym, true))}</span>
+
+    <article class="metric-card">
+      <span class="metric-label">Monthly Plan Used</span>
+      <strong class="metric-figure">${rawBudgetPct}%</strong>
+      <div class="meter"><i class="${meterClass}" style="width:${usedBudgetPct}%"></i></div>
+      <span class="metric-meta tabular">${moneyWhole(summary.expenses)} of ${moneyWhole(summary.totalBudgeted)} planned</span>
     </article>
-    <article class="kpi-card">
-      <span class="kpi-label">Total Expenses</span>
-      <strong class="kpi-value tabular neg">${money(summary.expenses)}</strong>
-      <span class="kpi-meta">${usedBudgetPct}% of ${moneyWhole(summary.totalBudgeted)} monthly plan</span>
-    </article>
-    <article class="kpi-card">
-      <span class="kpi-label">Savings Rate</span>
-      <strong class="kpi-value tabular">${summary.savingsRate}%</strong>
-      <span class="kpi-meta">Net surplus ${moneyWhole(summary.netCashFlow)}</span>
+
+    <article class="metric-card">
+      <span class="metric-label">Savings Rate</span>
+      <strong class="metric-figure">${summary.savingsRate}%</strong>
+      <span class="metric-meta">Net surplus <span class="tabular ${summary.netCashFlow >= 0 ? 'pos' : 'neg'}">${moneyWhole(summary.netCashFlow)}</span></span>
     </article>
   </section>
 
@@ -99,17 +115,22 @@ export function renderDashboard() {
         <a class="panel-link" href="#/transactions">View all (${summary.txCount}) →</a>
       </div>
       ${recentRows.length === 0
-        ? `<p class="muted">No transactions recorded in ${esc(monthLabel(ym))}. <a href="#/transactions?new=1">Add the first entry →</a></p>`
+        ? `<div class="empty-state">
+            <p>No transactions recorded in ${esc(monthLabel(ym))}.</p>
+            <div class="empty-actions">
+              <button class="btn-primary btn-sm" type="button" data-open-record="expense">Record first entry</button>
+            </div>
+          </div>`
         : `<div class="table-wrap"><table class="ledger-table compact">
             <thead>
               <tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th></tr>
             </thead>
             <tbody>
               ${recentRows.map((t) => `<tr>
-                <td class="muted nowrap">${formatShortDate(t.date)}</td>
+                <td class="muted tabular nowrap">${formatShortDate(t.date)}</td>
                 <td class="desc-cell">${esc(t.note)}</td>
                 <td><span class="cat-badge"><i style="background:${categoryColor(t.category)}"></i>${esc(t.category)}</span></td>
-                <td class="num tabular ${t.type === 'income' ? 'pos' : t.type === 'savings' ? 'teal' : 'neg'}">
+                <td class="num tabular ${t.type === 'income' ? 'pos' : t.type === 'savings' ? 'info' : 'neg'}">
                   ${t.type === 'income' ? '+' : '−'}${money(t.amount)}
                 </td>
               </tr>`).join('')}
@@ -124,15 +145,15 @@ export function renderDashboard() {
           <a class="panel-link" href="#/bills">${unpaidBills.length} due (${moneyWhole(unpaidTotal)}) →</a>
         </div>
         ${unpaidBills.length === 0
-          ? `<p class="muted">Every scheduled bill for ${esc(monthLabel(ym, true))} is paid.</p>`
+          ? `<p class="muted small">Every scheduled bill for ${esc(monthLabel(ym, true))} is paid.</p>`
           : `<ul class="bill-mini-list">
               ${unpaidBills.slice(0, 2).map((b) => `<li class="bill-mini-item">
                 <div>
                   <strong>${esc(b.name)}</strong>
-                  <span class="muted">Due day ${b.dueDay} · ${b.autopay ? 'Autopay' : 'Manual'}</span>
+                  <span class="mono-meta">Due day ${b.dueDay} · ${b.autopay ? 'Autopay' : 'Manual'}</span>
                 </div>
                 <div class="bill-mini-right">
-                  <span class="tabular strong">${moneyWhole(b.amount)}</span>
+                  <span class="tabular medium">${moneyWhole(b.amount)}</span>
                   <button class="btn-xs" data-dash-pay="${b.id}" type="button">Mark paid</button>
                 </div>
               </li>`).join('')}
@@ -144,27 +165,40 @@ export function renderDashboard() {
           <h2>Savings Goals</h2>
           <a class="panel-link" href="#/goals">${state.goals.length} active →</a>
         </div>
-        <div class="goal-pulse">
-          <div class="goal-pulse-top">
-            <span>Combined Household Reserves</span>
-            <strong class="tabular">${moneyWhole(totalGoalSaved)} / ${moneyWhole(totalGoalTarget)}</strong>
-          </div>
-          <div class="meter"><i style="width:${clamp(pct(totalGoalSaved, totalGoalTarget), 0, 100)}%"></i></div>
-          <p class="muted small">Combined progress across ${state.goals.length} household reserves (${pct(totalGoalSaved, totalGoalTarget)}% funded).</p>
-        </div>
+        ${state.goals.length === 0
+          ? `<p class="muted small">No reserves configured yet. <a href="#/goals">Create a goal →</a></p>`
+          : `<div class="goal-pulse">
+              <div class="goal-pulse-top">
+                <span>Combined Reserves</span>
+                <strong class="tabular">${moneyWhole(totalGoalSaved)} / ${moneyWhole(totalGoalTarget)}</strong>
+              </div>
+              <div class="meter"><i style="width:${clamp(pct(totalGoalSaved, totalGoalTarget), 0, 100)}%"></i></div>
+              <p class="muted small">${pct(totalGoalSaved, totalGoalTarget)}% funded across ${state.goals.length} household reserves.</p>
+            </div>`}
       </article>
     </div>
   </section>`;
 }
 
-export function bindDashboard(container, { rerender, notify }) {
+export function bindDashboard(container, { rerender, notify, openQuickRecord }) {
   container.querySelectorAll('[data-dash-pay]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const result = toggleBillPaid(btn.dataset.dashPay);
+      const id = btn.dataset.dashPay;
+      const result = toggleBillPaid(id);
       if (result) {
-        notify(`Marked ${result.bill.name} paid and logged ${money(result.bill.amount)} to ledger.`);
+        notify(`Marked ${result.bill.name} paid (${money(result.bill.amount)}).`, {
+          undo: () => {
+            toggleBillPaid(id);
+            notify(`Reopened ${result.bill.name}.`);
+            rerender();
+          },
+        });
         rerender();
       }
     });
+  });
+
+  container.querySelectorAll('[data-open-record]').forEach((btn) => {
+    btn.addEventListener('click', () => openQuickRecord({ type: btn.dataset.openRecord || 'expense' }));
   });
 }

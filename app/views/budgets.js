@@ -56,7 +56,7 @@ export function renderBudgets() {
         <label class="sr-only" for="limit-${esc(cat)}">${esc(cat)} monthly limit</label>
         <div class="currency-input">
           <span>$</span>
-          <input id="limit-${esc(cat)}" type="number" min="0" step="1" value="${limit}" data-budget-cat="${esc(cat)}">
+          <input id="limit-${esc(cat)}" type="number" min="0" step="1" value="${limit}" data-budget-cat="${esc(cat)}" inputmode="decimal">
         </div>
         <button class="btn-xs btn-ghost" type="button" data-save-cat="${esc(cat)}">Save</button>
       </div>
@@ -68,38 +68,42 @@ export function renderBudgets() {
 
   return `
   <section class="page-head">
-    <div>
-      <p class="eyebrow">Zero-Based Envelopes · ${esc(monthLabel(ym))}</p>
+    <div class="page-head-title">
       <h1>Monthly Budgets</h1>
+      <p class="page-sub">Zero-based envelope allocation for ${esc(monthLabel(ym))}</p>
     </div>
     <div class="head-actions">
       <button class="btn-ghost" id="btn-match-prev" type="button">Match Last Month</button>
-      <a class="btn-primary" href="#/transactions?new=1">+ Log Expense</a>
+      <button class="btn-primary" id="btn-budget-record" type="button">+ Log Expense</button>
     </div>
   </section>
 
-  <section class="kpi-grid">
-    <article class="kpi-card">
-      <span class="kpi-label">Monthly Income</span>
-      <strong class="kpi-value tabular pos">${money(summary.income)}</strong>
-      <span class="kpi-meta">Available to assign</span>
+  <section class="kpi-strip-3" aria-label="Budget allocation summary">
+    <article class="metric-card metric-hero">
+      <div class="metric-hero-top">
+        <div>
+          <span class="metric-label">${unassigned >= 0 ? 'Unassigned Buffer' : 'Over-Assigned'}</span>
+          <div class="metric-figure ${unassigned >= 0 ? 'pos' : 'neg'}">${money(unassigned)}</div>
+        </div>
+        <span class="mono-meta">${assignedPct}% allocated</span>
+      </div>
+      <span class="metric-meta">From <span class="tabular pos">${money(summary.income)}</span> monthly household income</span>
     </article>
-    <article class="kpi-card">
-      <span class="kpi-label">Expense Envelopes</span>
-      <strong class="kpi-value tabular">${money(summary.totalBudgeted)}</strong>
-      <span class="kpi-meta">${money(summary.expenses)} spent (${pct(summary.expenses, summary.totalBudgeted)}%)</span>
+
+    <article class="metric-card">
+      <span class="metric-label">Expense Envelopes</span>
+      <strong class="metric-figure">${money(summary.totalBudgeted)}</strong>
+      <span class="metric-meta tabular">${money(summary.expenses)} spent (${pct(summary.expenses, summary.totalBudgeted)}%)</span>
     </article>
-    <article class="kpi-card">
-      <span class="kpi-label">Planned Goal Transfers</span>
-      <strong class="kpi-value tabular teal">${money(plannedGoals)}</strong>
-      <span class="kpi-meta">${money(summary.savedTransfers)} transferred so far</span>
-    </article>
-    <article class="kpi-card kpi-featured">
-      <span class="kpi-label">${unassigned >= 0 ? 'Unassigned Buffer' : 'Over-Assigned'}</span>
-      <strong class="kpi-value tabular ${unassigned >= 0 ? 'pos' : 'neg'}">${money(unassigned)}</strong>
-      <span class="kpi-meta">${assignedPct}% of income allocated</span>
+
+    <article class="metric-card">
+      <span class="metric-label">Planned Goal Transfers</span>
+      <strong class="metric-figure info">${money(plannedGoals)}</strong>
+      <span class="metric-meta tabular">${money(summary.savedTransfers)} transferred so far</span>
     </article>
   </section>
+
+  <div id="budget-error" class="form-alert" role="alert" hidden></div>
 
   <section class="grid-asymmetric">
     <article class="panel">
@@ -118,12 +122,12 @@ export function renderBudgets() {
           <h2>Income Allocation Plan</h2>
         </div>
         <div class="alloc-bar" aria-label="Income allocation breakdown">
-          <span style="width:${clamp(pct(summary.totalBudgeted, summary.income), 0, 100)}%;background:#0E6B4F" title="Expense envelopes"></span>
-          <span style="width:${clamp(pct(plannedGoals, summary.income), 0, 100)}%;background:#1B6B7B" title="Planned savings goals"></span>
+          <span class="alloc-seg-exp" style="width:${clamp(pct(summary.totalBudgeted, summary.income), 0, 100)}%" title="Expense envelopes"></span>
+          <span class="alloc-seg-goal" style="width:${clamp(pct(plannedGoals, summary.income), 0, 100)}%" title="Planned savings goals"></span>
         </div>
         <ul class="summary-list">
           <li><span>Expense Envelopes</span><strong class="tabular">${money(summary.totalBudgeted)}</strong></li>
-          <li><span>Savings Goals Plan</span><strong class="tabular teal">${money(plannedGoals)}</strong></li>
+          <li><span>Savings Goals Plan</span><strong class="tabular info">${money(plannedGoals)}</strong></li>
           <li><span>Remaining Unassigned</span><strong class="tabular ${unassigned >= 0 ? 'pos' : 'neg'}">${money(unassigned)}</strong></li>
         </ul>
         <p class="muted small">Adjust any category cap on the left to tune your monthly zero-based cushion.</p>
@@ -140,8 +144,8 @@ export function renderBudgets() {
                 const share = pct(val, totalMemberSpend);
                 return `<li>
                   <div class="split-row-top">
-                    <strong>${esc(name)}</strong>
-                    <span class="tabular">${money(val)} <em class="muted">(${share}%)</em></span>
+                    <span class="medium">${esc(name)}</span>
+                    <span class="tabular">${money(val)} <span class="muted">(${share}%)</span></span>
                   </div>
                   <div class="meter"><i style="width:${share}%"></i></div>
                 </li>`;
@@ -152,12 +156,22 @@ export function renderBudgets() {
   </section>`;
 }
 
-export function bindBudgets(container, { rerender, notify }) {
+export function bindBudgets(container, { rerender, notify, openQuickRecord }) {
+  const errEl = container.querySelector('#budget-error');
+
   const saveCategory = (cat) => {
     const input = container.querySelector(`[data-budget-cat="${cat}"]`);
     if (!input) return;
     const val = Number(input.value);
-    if (Number.isNaN(val) || val < 0) return;
+    if (input.value === '' || Number.isNaN(val) || val < 0) {
+      if (errEl) {
+        errEl.textContent = `Enter a valid non-negative limit for ${cat}.`;
+        errEl.hidden = false;
+      }
+      input.focus();
+      return;
+    }
+    if (errEl) errEl.hidden = true;
     setBudgetLimit(cat, val);
     notify(`Updated ${cat} monthly limit to ${money(val)}.`);
     rerender();
@@ -180,5 +194,9 @@ export function bindBudgets(container, { rerender, notify }) {
     matchBudgetsToPreviousMonth();
     notify('Matched envelope limits to previous month actual spending.');
     rerender();
+  });
+
+  container.querySelector('#btn-budget-record')?.addEventListener('click', () => {
+    openQuickRecord({ type: 'expense' });
   });
 }
